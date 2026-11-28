@@ -1,0 +1,2195 @@
+<!-- ... existing code ... -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#161311]/95 border-b border-amber-200/15 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+      <!-- Top Row: Brand, Python Status, Studio Mode Tabs, Word Progress -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-lg shadow-amber-900/40 border border-amber-300/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-amber-50" style="font-family: 'Playfair Display', serif;">
+                Atelier Cinema Studio
+              </h1>
+              <span id="episode-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Script #1
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-stone-400">
+              <span id="py-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="py-status-text">Booting Python AI Engine (Pyodide)...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Navigation Tabs -->
+        <nav class="flex flex-wrap items-center gap-1 bg-stone-950/90 p-1 rounded-2xl border border-stone-800 shadow-inner">
+          <button onclick="switchStudioTab('writer')" id="tab-btn-writer"
+            class="studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-stone-950 shadow transition cursor-pointer flex items-center gap-1.5">
+            <span>✒️</span><span>1. Script Writer</span>
+          </button>
+          <button onclick="switchStudioTab('artwork')" id="tab-btn-artwork"
+            class="studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800/80 transition cursor-pointer flex items-center gap-1.5">
+            <span>🎬</span><span>2. Cover &amp; Cast Art</span>
+          </button>
+          <button onclick="switchStudioTab('director')" id="tab-btn-director"
+            class="studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800/80 transition cursor-pointer flex items-center gap-1.5">
+            <span>📋</span><span>3. Director's Tips</span>
+          </button>
+          <button onclick="switchStudioTab('editor')" id="tab-btn-editor"
+            class="studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800/80 transition cursor-pointer flex items-center gap-1.5">
+            <span>🎞️</span><span>4. Movie Editor</span>
+          </button>
+        </nav>
+
+        <!-- Live Word Counter & Progress Pill -->
+        <div class="flex items-center gap-3 bg-stone-900/90 border border-stone-700/70 rounded-2xl px-3.5 py-1.5 shadow-inner">
+          <div class="text-right">
+            <div class="flex items-baseline gap-1.5">
+              <span id="word-count" class="text-sm sm:text-base font-bold text-amber-300 tabular-nums">0</span>
+              <span class="text-xs text-stone-400">/ 1,200 words</span>
+            </div>
+            <div class="w-24 sm:w-32 h-1.5 bg-stone-800 rounded-full overflow-hidden mt-1">
+              <div id="word-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-orange-400 to-emerald-400 transition-all duration-150 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <span id="writer-state-badge" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-stone-800 text-stone-300 border border-stone-700">
+            Initializing
+          </span>
+        </div>
+      </div>
+
+      <!-- 52-Word Instruction & Story Idea Prompt Bar -->
+      <div class="bg-stone-900/90 border border-amber-500/25 rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 shadow-inner">
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="idea-prompt-input" class="font-semibold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+              <span>💡 Director's Story Idea &amp; Instructions</span>
+              <span class="text-stone-400 font-normal normal-case hidden sm:inline">(Guides Python AI plot, cast, locations &amp; cover art)</span>
+            </label>
+            <span id="idea-word-counter" class="font-mono font-bold text-emerald-400 bg-stone-950 px-2 py-0.5 rounded-md border border-stone-800">
+              0 / 52 words
+            </span>
+          </div>
+          <textarea id="idea-prompt-input" rows="2" oninput="handleIdeaPromptInput()"
+            placeholder="Write up to 52 words describing your movie concept, characters, setting, or twist (e.g., 'A blind clockmaker in 1920s Istanbul discovers a pocket watch that rewinds 60 seconds of memory, hunted by an airship syndicate across rain-soaked rooftops...')..."
+            class="w-full bg-stone-950/90 text-amber-50 placeholder-stone-500 text-xs sm:text-sm rounded-xl px-3 py-2 border border-stone-700/80 focus:outline-none focus:border-amber-400 resize-none leading-snug"></textarea>
+        </div>
+        <div class="flex sm:flex-row lg:flex-col justify-end gap-1.5 shrink-0">
+          <button id="btn-generate-idea" onclick="handleNextScript(true)"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-stone-950 shadow-lg shadow-amber-900/30 active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>✨ Generate &amp; Write 1,200w</span>
+          </button>
+          <button onclick="fillSampleIdea()"
+            class="px-3 py-1.5 rounded-xl text-[11px] font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 transition cursor-pointer text-center">
+            🎲 Inspire Me (52w)
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Primary Action Controls + Genre + Speed + Python Inspector -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-800/80">
+        <!-- Main Writing Controls -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Next Script Button -->
+          <button id="btn-next" onclick="handleNextScript(false)"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 shadow-md shadow-amber-900/30 active:scale-95 transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+            <span>Next Script</span>
+          </button>
+
+          <!-- Pause / Resume Button -->
+          <button id="btn-pause" onclick="handleTogglePause()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 text-stone-100 border border-stone-600/70 active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+            <svg id="icon-pause" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6" />
+            </svg>
+            <span id="label-pause">Pause</span>
+          </button>
+
+          <!-- Erase & Continue Button -->
+          <button id="btn-erase" onclick="handleEraseAndContinue()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800 hover:bg-rose-950/70 text-rose-200 border border-rose-500/30 active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
+            title="Erase last lines with eraser and rewrite a new continuation via Python">
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+            </svg>
+            <span>Erase &amp; Continue</span>
+          </button>
+
+          <!-- Delete / Clear Button -->
+          <button id="btn-delete" onclick="handleDeleteScript()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
+            title="Delete current script page">
+            <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Delete</span>
+          </button>
+
+          <!-- Copy Button -->
+          <button id="btn-copy" onclick="handleCopyScript()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-200 border border-emerald-500/40 active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <!-- Right-side Genre Seed, Speed, Sound, and Python Inspector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Genre / Theme Selector -->
+          <select id="genre-select"
+            class="bg-stone-900 text-amber-100 text-xs rounded-xl px-2.5 py-2 border border-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
+            title="Select story genre for Python AI generator">
+            <option value="random">🎲 Surprise Genre (Unique)</option>
+            <option value="noir">🕵️ Neo-Noir Detective</option>
+            <option value="scifi">🚀 Deep-Space Sci-Fi</option>
+            <option value="fantasy">⚔️ Clockwork &amp; Arcane</option>
+            <option value="thriller">⏳ Diplomatic Thriller</option>
+            <option value="drama">🎭 Coastal Mystery Drama</option>
+          </select>
+
+          <!-- Speed Selector -->
+          <div class="flex items-center gap-1.5 bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-xs">
+            <span class="text-stone-400">Speed:</span>
+            <select id="speed-select" onchange="updateSpeed()" class="bg-transparent text-amber-300 font-semibold focus:outline-none cursor-pointer">
+              <option value="1" class="bg-stone-900">1x Natural</option>
+              <option value="4" selected class="bg-stone-900">4x Brisk</option>
+              <option value="12" class="bg-stone-900">12x Fast</option>
+              <option value="45" class="bg-stone-900">45x Turbo</option>
+              <option value="99999" class="bg-stone-900">⚡ Instant 1,200w</option>
+            </select>
+          </div>
+
+          <!-- Pen Sound Toggle -->
+          <button id="btn-sound" onclick="toggleSound()"
+            class="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-amber-300 transition cursor-pointer"
+            title="Toggle Fountain Pen Foley Sound">
+            <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 hidden text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+          </button>
+
+          <!-- Inspect Python Code Toggle -->
+          <button onclick="togglePythonDrawer()"
+            class="px-2.5 py-2 rounded-xl text-xs font-medium bg-indigo-950/80 hover:bg-indigo-900/80 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+            <span class="text-indigo-400 font-mono font-bold">&lt;py/&gt;</span>
+            <span class="hidden sm:inline">Python AI Engine</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Desk Workspace -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 flex flex-col items-center">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: LIVELY HAND-WITH-PEN 1,200-WORD SCRIPT WRITER               -->
+    <!-- =================================================================== -->
+    <section id="view-writer" class="w-full flex flex-col items-center">
+      <!-- Completion Banner (Appears when 1,200-word script finishes and hand stops) -->
+      <div id="completion-banner" class="hidden w-full mb-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/90 via-stone-900/95 to-amber-950/90 border border-emerald-500/40 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-lg shrink-0">
+            ✓
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-emerald-200">
+              Script Complete (<span id="final-word-badge">1,200</span> Words) — Pen Stopped
+            </h2>
+            <p class="text-xs text-stone-300">
+              The writer has finished all 1,200 words and stopped. Inspect your <strong>Cover Art</strong>, <strong>Director's Tips</strong>, <strong>Movie Editor</strong>, or press <strong>Next Script</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchStudioTab('artwork')"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">
+            🎬 View Cover &amp; Cast
+          </button>
+          <button onclick="switchStudioTab('editor')"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+            🎞️ Open Movie Editor
+          </button>
+          <button onclick="handleNextScript(false)"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-stone-950 shadow-lg transition active:scale-95 cursor-pointer whitespace-nowrap">
+            Next Script →
+          </button>
+        </div>
+      </div>
+
+      <!-- Manuscript Paper Container -->
+      <div id="paper-container" class="manuscript-paper w-full rounded-xl sm:rounded-2xl min-h-[78vh] pl-10 sm:pl-20 pr-5 sm:pr-12 pt-8 sm:pt-10 pb-36 overflow-hidden select-text">
+        <!-- Top Paper Header Stamp -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300/80 pb-2 mb-4 text-xs text-slate-500 uppercase tracking-widest">
+          <span id="paper-meta-left">DRAFT // PYTHON PROCEDURAL AI</span>
+          <span id="paper-meta-right">EXACT TARGET: 1,200 WORDS</span>
+        </div>
+
+        <!-- Rendered Script Text + Live Caret -->
+        <div id="script-output" class="whitespace-pre-wrap break-words tracking-normal"><span id="written-text"></span><span id="active-caret" class="ink-caret"></span></div>
+
+        <!-- Animated Hand with Fountain Pen & Eraser SVG -->
+        <div id="writer-hand-layer" aria-hidden="true">
+          <svg id="hand-svg" viewBox="0 0 340 340" width="340" height="340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="handShadow" x="-10%" y="-10%" width="140%" height="140%">
+                <feDropShadow dx="12" dy="18" stdDeviation="9" flood-color="#1e1b18" flood-opacity="0.32" />
+              </filter>
+              <linearGradient id="skinGrad" x1="60" y1="50" x2="290" y2="280" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7cfb8" />
+                <stop offset="55%" stop-color="#eab396" />
+                <stop offset="100%" stop-color="#d49374" />
+              </linearGradient>
+              <linearGradient id="skinShadow" x1="80" y1="90" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#df9e7f" />
+                <stop offset="100%" stop-color="#c47d5d" />
+              </linearGradient>
+              <linearGradient id="penBarrel" x1="16" y1="16" x2="215" y2="145" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="45%" stop-color="#0f172a" />
+                <stop offset="80%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#090d16" />
+              </linearGradient>
+              <linearGradient id="goldTrim" x1="16" y1="16" x2="55" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="50%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#92400e" />
+              </linearGradient>
+              <linearGradient id="sleeveGrad" x1="190" y1="170" x2="335" y2="330" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3f3cbb" />
+                <stop offset="100%" stop-color="#1e1b4b" />
+              </linearGradient>
+            </defs>
+
+            <g id="hand-motion-group" filter="url(#handShadow)">
+              <path d="M108 118 C126 112, 152 124, 156 142 C160 158, 138 168, 118 160 C102 153, 94 124, 108 118 Z" fill="url(#skinShadow)" />
+              <path d="M122 142 C142 138, 166 150, 168 168 C170 183, 148 190, 128 182 C112 175, 108 146, 122 142 Z" fill="url(#skinShadow)" />
+
+              <g id="fountain-pen-group">
+                <path d="M16 16 L43 24 L35 42 Z" fill="url(#goldTrim)" stroke="#78350f" stroke-width="0.8" />
+                <line x1="16" y1="16" x2="34" y2="30" stroke="#451a03" stroke-width="0.9" />
+                <circle cx="31" cy="28" r="1.4" fill="#451a03" />
+                <circle id="nib-ink-dot" cx="16" cy="16" r="2.2" fill="#2563eb" opacity="0.85" />
+                <path d="M35 42 L43 24 L51 28 L42 47 Z" fill="url(#goldTrim)" />
+                <path d="M42 47 L51 28 L228 122 L216 145 Z" fill="url(#penBarrel)" />
+                <line x1="53" y1="33" x2="220" y2="123" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M124 91 L134 72 L140 75 L130 94 Z" fill="url(#goldTrim)" />
+                <path d="M216 145 L228 122 L241 129 C245 131, 246 137, 243 142 L239 149 C236 154, 230 155, 226 153 Z" fill="#f43f5e" />
+              </g>
+
+              <path d="M68 62 C88 54, 124 68, 134 86 C142 100, 124 114, 102 106 C82 98, 54 68, 68 62 Z" fill="url(#skinGrad)" stroke="#c98567" stroke-width="0.8" />
+              <path d="M98 66 C135 52, 195 76, 235 128 L272 184 L208 238 L142 186 C112 162, 84 115, 98 66 Z" fill="url(#skinGrad)" />
+              <path d="M54 39 C72 30, 118 44, 146 68 C156 77, 148 92, 132 88 C106 81, 68 58, 51 47 C47 44, 49 41, 54 39 Z" fill="url(#skinGrad)" stroke="#c98567" stroke-width="0.9" />
+              <path d="M53 40 C58 37, 65 39, 66 43 C63 46, 56 45, 52 42 Z" fill="#fde8dc" opacity="0.8" />
+              <path d="M74 86 C94 74, 136 88, 158 118 C168 132, 152 152, 132 142 C108 130, 82 108, 71 95 C68 91, 70 88, 74 86 Z" fill="url(#skinGrad)" stroke="#c47d5d" stroke-width="1" />
+              <path d="M196 218 L266 164 L340 258 L340 340 L272 340 Z" fill="url(#sleeveGrad)" />
+              <path d="M192 214 L264 159 L272 169 L200 224 Z" fill="#f8fafc" />
+              <circle cx="252" cy="186" r="4" fill="url(#goldTrim)" />
+            </g>
+          </g>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MOVIE-RATIO COVER GENERATOR & CHARACTER COSTUME PORTRAITS   -->
+    <!-- =================================================================== -->
+    <section id="view-artwork" class="hidden w-full flex flex-col gap-6">
+      <!-- Movie Cover Generator Card -->
+      <div class="bg-stone-900/90 border border-amber-500/25 rounded-2xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-amber-100" style="font-family: 'Playfair Display', serif;">
+              🎬 Theatrical Movie Cover Artwork
+            </h2>
+            <p class="text-xs text-stone-400">
+              Synthesized directly from your Python script's title, 52-word concept, mood palette &amp; dramatic lighting.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cover-ratio-select" onchange="renderMovieCoverArt()"
+              class="bg-stone-950 text-amber-200 text-xs rounded-xl px-3 py-2 border border-stone-700 focus:outline-none cursor-pointer">
+              <option value="2.39">2.39:1 Anamorphic Scope (Cinema)</option>
+              <option value="1.85">1.85:1 Theatrical Flat</option>
+              <option value="16:9">16:9 Widescreen Streaming</option>
+            </select>
+            <button onclick="renderMovieCoverArt(true)"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition cursor-pointer">
+              🎨 Re-Render Lighting
+            </button>
+            <button onclick="downloadMovieCover()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+              ⬇ Download Cover PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Cinema Ratio Canvas Wrapper -->
+        <div class="w-full bg-black rounded-xl overflow-hidden border border-stone-700/80 shadow-2xl flex items-center justify-center p-2 sm:p-4">
+          <canvas id="movie-cover-canvas" class="w-full h-auto rounded-lg shadow-lg"></canvas>
+        </div>
+      </div>
+
+      <!-- Characters with Costume Concept Gallery -->
+      <div class="bg-stone-900/90 border border-amber-500/25 rounded-2xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-amber-100" style="font-family: 'Playfair Display', serif;">
+              👘 Cast Wardrobe &amp; Costume Portraits
+            </h3>
+            <p class="text-xs text-stone-400">
+              Custom illustrated character portraits dressed in period/genre wardrobe with psychological dimensions.
+            </p>
+          </div>
+        </div>
+        <div id="character-costume-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically from Python metadata -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: DIRECTOR'S PRODUCTION BIBLE & TIPS                          -->
+    <!-- =================================================================== -->
+    <section id="view-director" class="hidden w-full flex flex-col gap-6">
+      <!-- Top KPI Strip: Box Office Success Rate & Total Budget -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Box Office Success Rate -->
+        <div class="bg-stone-900/90 border border-emerald-500/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Box Office Success Rate</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" id="dir-boxoffice-tier">Strong Commercial</span>
+          </div>
+          <div class="my-3 flex items-baseline gap-2">
+            <span id="dir-success-pct" class="text-4xl font-extrabold text-emerald-400">84%</span>
+            <span class="text-xs text-stone-400">Projected Theatrical &amp; VOD ROI</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-800 rounded-full overflow-hidden">
+            <div id="dir-success-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full" style="width: 84%"></div>
+          </div>
+          <p id="dir-boxoffice-note" class="text-xs text-stone-300 mt-3 leading-relaxed"></p>
+        </div>
+
+        <!-- Production Budget Card -->
+        <div class="bg-stone-900/90 border border-amber-500/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Estimated Production Budget</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/30" id="dir-budget-tier">Mid-Budget Feature</span>
+          </div>
+          <div class="my-3 flex items-baseline gap-2">
+            <span id="dir-budget-total" class="text-3xl sm:text-4xl font-extrabold text-amber-200">$18.5M</span>
+            <span class="text-xs text-stone-400">All-in Shoot &amp; Post</span>
+          </div>
+          <div id="dir-budget-breakdown" class="space-y-1.5 text-xs">
+            <!-- Itemized bars injected via JS -->
+          </div>
+        </div>
+
+        <!-- Shoot Spot & Location Scout Card -->
+        <div class="bg-stone-900/90 border border-sky-500/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-300">Primary Shoot Spots &amp; Lenses</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30">Location Scout</span>
+          </div>
+          <div id="dir-locations-list" class="mt-3 space-y-2.5 text-xs text-stone-200">
+            <!-- Locations injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Costume Direction & Character Dimensions Detail Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Costume & Wardrobe Bible -->
+        <div class="bg-stone-900/90 border border-stone-700/80 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-base font-bold text-amber-200 mb-3 flex items-center gap-2">
+            <span>🧵</span><span>Costume Design, Fabrics &amp; Color Palette</span>
+          </h3>
+          <div id="dir-costume-notes" class="space-y-3 text-xs text-stone-300 leading-relaxed"></div>
+        </div>
+
+        <!-- Character Dimensions (Psychology, Arc, Physicality) -->
+        <div class="bg-stone-900/90 border border-stone-700/80 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-base font-bold text-amber-200 mb-3 flex items-center gap-2">
+            <span>🎭</span><span>Character Dimensions &amp; Dramatic Arcs</span>
+          </h3>
+          <div id="dir-character-dimensions" class="space-y-3 text-xs text-stone-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: INTERACTIVE NON-LINEAR MOVIE EDITOR (TIMELINE STUDIO)       -->
+    <!-- =================================================================== -->
+    <section id="view-editor" class="hidden w-full flex flex-col gap-4">
+      <div class="bg-stone-950/95 border border-stone-800 rounded-2xl p-4 sm:p-5 shadow-2xl">
+        <!-- Top Movie Editor Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-stone-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span>
+            <h2 class="text-base sm:text-lg font-bold text-white">NLE Cinema Timeline Editor</h2>
+            <span id="editor-project-title" class="text-xs text-amber-300 font-mono bg-stone-900 px-2.5 py-1 rounded-lg border border-stone-800">
+              UNTITLED_CUT_01.EDL
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Color Grade LUT Selector -->
+            <select id="editor-lut-select" onchange="renderEditorFrame()"
+              class="bg-stone-900 text-amber-200 text-xs rounded-xl px-2.5 py-1.5 border border-stone-700 cursor-pointer">
+              <option value="teal-orange">🎨 LUT: Teal &amp; Orange Blockbuster</option>
+              <option value="noir">🖤 LUT: High-Contrast Silver Noir</option>
+              <option value="golden">🌅 LUT: Warm Golden Anamorphic</option>
+              <option value="emerald">🌲 LUT: Nordic Cyber Thriller</option>
+            </select>
+
+            <button onclick="splitActiveClip()"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 cursor-pointer">
+              ✂️ Split Clip
+            </button>
+            <button onclick="addTitleCardClip()"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700 cursor-pointer">
+              + Title Card
+            </button>
+            <button onclick="exportEditorEDL()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+              💾 Export Shotlist / EDL
+            </button>
+          </div>
+        </div>
+
+        <!-- Cinema Preview Monitor + Clip Inspector -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          <!-- Monitor Canvas -->
+          <div class="lg:col-span-2 flex flex-col gap-2">
+            <div class="relative bg-black rounded-xl overflow-hidden border border-stone-800 shadow-inner aspect-video flex items-center justify-center">
+              <canvas id="movie-editor-canvas" width="960" height="540" class="w-full h-full object-contain"></canvas>
+            </div>
+            <!-- Transport Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-900 px-3.5 py-2 rounded-xl border border-stone-800">
+              <div class="flex items-center gap-2">
+                <button onclick="editorTogglePlay()" id="btn-editor-play"
+                  class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer">
+                  ▶ Play Cut
+                </button>
+                <button onclick="editorRestart()"
+                  class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs cursor-pointer">
+                  ⏮ Start
+                </button>
+                <button onclick="toggleEditorScore()" id="btn-editor-score"
+                  class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 text-xs cursor-pointer">
+                  🎵 Synth Score: ON
+                </button>
+              </div>
+              <div class="font-mono text-xs text-amber-300">
+                <span id="editor-timecode">00:00:00</span> / <span id="editor-total-timecode">00:30:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Clip Inspector -->
+          <div class="bg-stone-900/90 border border-stone-800 rounded-xl p-3.5 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Clip Inspector</span>
+              <div class="mt-2 space-y-2.5 text-xs">
+                <div>
+                  <label class="text-stone-400 block mb-1">Scene Slug / Camera Shot</label>
+                  <input id="clip-edit-title" type="text" oninput="updateSelectedClipProps()"
+                    class="w-full bg-stone-950 text-white rounded-lg px-2.5 py-1.5 border border-stone-700 focus:outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="text-stone-400 block mb-1">Subtitle / Dialogue Overlay</label>
+                  <textarea id="clip-edit-subtitle" rows="3" oninput="updateSelectedClipProps()"
+                    class="w-full bg-stone-950 text-amber-100 rounded-lg px-2.5 py-1.5 border border-stone-700 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-stone-400 block mb-1">Duration (sec)</label>
+                    <input id="clip-edit-duration" type="number" min="2" max="20" oninput="updateSelectedClipProps()"
+                      class="w-full bg-stone-950 text-white rounded-lg px-2.5 py-1.5 border border-stone-700" />
+                  </div>
+                  <div>
+                    <label class="text-stone-400 block mb-1">Camera Move</label>
+                    <select id="clip-edit-motion" onchange="updateSelectedClipProps()"
+                      class="w-full bg-stone-950 text-white rounded-lg px-2 py-1.5 border border-stone-700">
+                      <option value="push-in">Slow Push-In</option>
+                      <option value="pan-right">Anamorphic Pan</option>
+                      <option value="pull-out">Wide Pull-Out</option>
+                      <option value="handheld">Handheld Pulse</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-800">
+              <button onclick="moveSelectedClip(-1)" class="px-2.5 py-1 rounded bg-stone-800 hover:bg-stone-700 text-xs text-stone-300 cursor-pointer">◀ Move Left</button>
+              <button onclick="moveSelectedClip(1)" class="px-2.5 py-1 rounded bg-stone-800 hover:bg-stone-700 text-xs text-stone-300 cursor-pointer">Move Right ▶</button>
+              <button onclick="deleteSelectedClip()" class="px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-xs text-rose-200 cursor-pointer">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Track Timeline -->
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-stone-400 px-1">
+            <span>V1: SCENE VISUALS &amp; CAMERA TRACK (Click any clip to inspect/edit)</span>
+            <span>A1: DIALOGUE &amp; AMBIENT SCORE</span>
+          </div>
+          <!-- Scrubber Bar -->
+          <input id="editor-scrubber" type="range" min="0" max="1000" value="0" oninput="scrubEditor(this.value)"
+            class="w-full accent-amber-400 cursor-pointer h-1.5 bg-stone-800 rounded-lg" />
+          <!-- Visual Clips Strip -->
+          <div id="timeline-v1-track" class="flex items-stretch gap-1.5 overflow-x-auto pb-2 min-h-[68px]">
+            <!-- Clips populated dynamically -->
+          </div>
+          <!-- Audio / Subtitle Track Visual -->
+          <div id="timeline-a1-track" class="flex items-stretch gap-1.5 overflow-x-auto min-h-[28px]">
+            <!-- Subtitle blocks populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<!-- ... existing code ... -->
+  <!-- Embedded Python Script Generator & Cinema Production Engine -->
+  <script id="python-engine-code" type="text/python">
+import random
+import hashlib
+import time
+import json
+import re
+
+class AdvancedScriptAI:
+    """
+    Procedural & Combinatorial Screenplay + Film Production AI Engine.
+    1. Accepts a 52-word Director's Story Idea / Instruction prompt.
+    2. Synthesizes an exact 1,200-word unique multi-act screenplay.
+    3. Generates Director's Tips (Budget, Costume, Shoot Spots, Character Dimensions,
+       Box Office Success Rate), Cover Art metadata, and Movie Editor timeline scenes.
+    """
+    def __init__(self):
+        self.used_signatures = set()
+        self.episode_counter = 0
+
+        self.genres = {
+            "noir": {
+                "label": "NEO-NOIR DETECTIVE",
+                "palette": ["#0f172a", "#1e293b", "#d97706", "#38bdf8"],
+                "settings": [
+                    "RAIN-SLICKED NEON ALLEYWAY — SECTOR 9",
+                    "THE VELVET ARCHIVE — MIDNIGHT",
+                    "HARBOR PIER 14 — FOGBOUND DOCKS",
+                    "THE GLASS ATRIUM OF VANCE TOWER",
+                    "SUBWAY PLATFORM B — 3:17 AM"
+                ],
+                "shoot_spots": [
+                    "Lower Wacker Drive, Chicago (Wet asphalt sodium-vapor night exterior)",
+                    "Shinjuku Omoide Yokocho Alleys, Tokyo (Neon rain reflections, 35mm anamorphic)",
+                    "Abandoned Maritime Drydock, Rotterdam (Fog machines + overhead crane backlight)"
+                ],
+                "costumes": [
+                    "Charcoal herringbone wool trench coat, wet leather gloves, tarnished brass lapel pin",
+                    "Tailored midnight-blue silk suit, vintage silver wristwatch, rain-spotted fedora",
+                    "Heavy waxed-canvas harbor jacket, knitted storm turtleneck, worn leather satchel"
+                ],
+                "objects": ["encrypted brass keycard", "water-damaged ledger", "silver cassette tape", "forged transit pass", "cracked pocket chronometer"],
+                "tones": ["shadowy", "cynical", "rain-drenched", "tense", "smoky"],
+                "budget_base": 16.5,
+                "success_base": 82
+            },
+            "scifi": {
+                "label": "DEEP-SPACE SCI-FI",
+                "palette": ["#050816", "#0f2942", "#06b6d4", "#f97316"],
+                "settings": [
+                    "OBSERVATION DECK — ORBITAL STATION HELIOS",
+                    "CRYO-BAY 04 — STARSHIP MERIDIAN",
+                    "TERRAFORMING DOME — EUROPA RIDGE",
+                    "QUANTUM RELAY CHAMBER — DEEP VOID",
+                    "ASTEROID REFINERY — BELT SECTOR 7"
+                ],
+                "shoot_spots": [
+                    "Reykjanes Lava Fields, Iceland (Exterior alien ridge with practical LED volume)",
+                    "Pinewood 007 Soundstage, UK (360-degree rotating centrifuge corridor set)",
+                    "Atacama Desert Array, Chile (Twilight wide anamorphic establishing plates)"
+                ],
+                "costumes": [
+                    "Segmented matte-graphite EVA flight suit with illuminated amber telemetry ribs",
+                    "High-collar slate officer tunic with magnetic rank chevrons and carbon-weave boots",
+                    "Weathered exosuit harness over thermal copper-mesh undersuit, wrist holo-projector"
+                ],
+                "objects": ["tachyon navigation core", "unlogged telemetry drive", "crystalline memory matrix", "solar-sail regulator", "xenobiological specimen vial"],
+                "tones": ["austere", "electric", "weightless", "urgent", "cosmic"],
+                "budget_base": 48.0,
+                "success_base": 88
+            },
+            "fantasy": {
+                "label": "CLOCKWORK & ARCANE",
+                "palette": ["#1a1025", "#3b1d4a", "#f59e0b", "#10b981"],
+                "settings": [
+                    "THE ASTRAL OBSERVATORY OF AETHELGARD",
+                    "GRAND FOUNDRY OF THE BRASS GUILD",
+                    "SUNKEN LIBRARY OF THE TIDE-MAGES",
+                    "SKY-BRIDGE ABOVE THE CLOUD SEA",
+                    "ALCHEMIST'S CONSERVATORY — AUTUMN"
+                ],
+                "shoot_spots": [
+                    "Prague Strahov Baroque Library, Czechia (Candlelit practical chandeliers + haze)",
+                    "Mont-Saint-Michel Tidal Causeway, France (Dawn mist exterior wide shots)",
+                    "Birmingham Victorian Ironworks (Steampunk brass foundry practical sparks)"
+                ],
+                "costumes": [
+                    "Burgundy velvet tailcoat with filigreed brass astrolabe shoulder clasp & leather waistcoat",
+                    "Emerald brocade scholar robes embroidered with celestial gold thread & magnifying monocle",
+                    "Articulated copper-and-leather guild coat with runed gauntlets and silk cravat"
+                ],
+                "objects": ["astrolabe of seven rings", "bottled starlight lantern", "runed automaton heart", "vellum treaty of the twin crowns", "obsidian pendulum"],
+                "tones": ["luminous", "ancient", "intricate", "mystical", "resonant"],
+                "budget_base": 34.0,
+                "success_base": 85
+            },
+            "thriller": {
+                "label": "DIPLOMATIC THRILLER",
+                "palette": ["#0c141d", "#1e293b", "#e11d48", "#eab308"],
+                "settings": [
+                    "GENEVA SUMMIT — PRIVATE BRIEFING SUITE",
+                    "TRANS-CONTINENTAL EXPRESS — CARRIAGE 03",
+                    "EMBASSY ROOFTOP — WINTER DAWN",
+                    "UNDERGROUND TELEMETRY BUNKER",
+                    "ARCHIVE VAULT — ZURICH"
+                ],
+                "shoot_spots": [
+                    "Palais des Nations Perimeter & Lake Geneva Docks (Crisp winter overcast lighting)",
+                    "Bernina Express Alpine Viaduct, Switzerland (Moving train interior with stabilizer rig)",
+                    "Brutalist Concrete Vault, Zurich (Cold fluorescent overhead single-source lighting)"
+                ],
+                "costumes": [
+                    "Razor-sharp anthracite cashmere overcoat over bespoke charcoal three-piece suit",
+                    "Minimalist ivory silk blouse, structured obsidian blazer, encrypted earpiece",
+                    "Tactical matte-black field parka layered over formal diplomatic attire"
+                ],
+                "objects": ["diplomatic cipher pouch", "unredacted satellite dossier", "biometric treaty seal", "frequency scrambler", "numbered deposit key"],
+                "tones": ["razor-sharp", "clandestine", "measured", "high-stakes", "chilling"],
+                "budget_base": 21.0,
+                "success_base": 86
+            },
+            "drama": {
+                "label": "COASTAL MYSTERY DRAMA",
+                "palette": ["#132226", "#274147", "#f59e0b", "#94a3b8"],
+                "settings": [
+                    "CAPE LANTERN LIGHTHOUSE — LOW TIDE",
+                    "THE OLD BOATHOUSE — AUTUMN GALE",
+                    "CLIFFSIDE CONSERVATORY — DUSK",
+                    "FERRY TERMINAL — LAST CROSSING",
+                    "ARCHIVIST'S COTTAGE — CEDAR BAY"
+                ],
+                "shoot_spots": [
+                    "Cape Kiwanda & Astoria Coastline, Oregon (Magic-hour natural coastal fog)",
+                    "Lunenburg Wooden Boathouses, Nova Scotia (Weathered cedar textures, natural window light)",
+                    "Isle of Skye Sea Cliffs, Scotland (Dramatic overcast sky, 50mm prime portrait lenses)"
+                ],
+                "costumes": [
+                    "Oatmeal fisherman Aran cable-knit sweater, faded olive oilskin slicker, salt-worn boots",
+                    "Linen wrap dress layered under a vintage rust-corduroy cardigan and brass locket",
+                    "Tailored tweed field jacket, chambray work shirt, weathered leather journal strap"
+                ],
+                "objects": ["weathered sea-chest", "half-burned architectural blueprint", "brass telescope", "bundle of unsent letters", "silver compass"],
+                "tones": ["melancholic", "intimate", "windswept", "poetic", "reflective"],
+                "budget_base": 9.8,
+                "success_base": 79
+            }
+        }
+
+        self.first_names = [
+            "Elena", "Marcus", "Soren", "Nadia", "Julian", "Clara", "Darius", "Vera",
+            "Cassian", "Mina", "Henrik", "Talia", "Gideon", "Iris", "Lucian", "Freya",
+            "Mateo", "Selene", "Arthur", "Kira", "Rowan", "Astrid", "Devon", "Camille"
+        ]
+        self.last_names = [
+            "Vance", "Kowalski", "Mercer", "Lindqvist", "Solis", "Thorne", "Kestrel",
+            "Moreau", "Sterling", "Takahashi", "Bramwell", "Okafor", "Delacroix", "Frost",
+            "Caldwell", "Sato", "Halloway", "Novak", "Sinclair", "Reyes", "Blackwood"
+        ]
+        self.roles = [
+            "Chief Archivist", "Forensic Cartographer", "Systems Cryptographer",
+            "Lead Investigator", "Orbital Engineer", "Diplomatic Envoy",
+            "Master Watchmaker", "Acoustic Analyst", "Harbor Inspector", "Chronicle Keeper"
+        ]
+
+        self.dimensions_pool = [
+            ("Obsessive Perfectionist", "Driven by guilt over an unsolved disappearance; masks vulnerability with dry wit.", "Lean, sharp-eyed, deliberate posture"),
+            ("Reluctant Idealist", "Torn between institutional loyalty and exposing a buried truth; quick under pressure.", "Athletic, restless hands, intense gaze"),
+            ("Pragmatic Strategist", "Calculates every angle three moves ahead, yet fiercely protective of allies.", "Commanding presence, calm voice, measured stride"),
+            ("Enigmatic Whistleblower", "Carries coded memories from the inside; haunted but unbreakable.", "Poised, watchful, understated elegance")
+        ]
+
+        self.title_prefixes = [
+            "THE", "ECHOES OF THE", "BEYOND THE", "LAST SIGNAL FROM THE",
+            "CHRONICLES OF THE", "SHADOWS OVER THE", "PROTOCOL OF THE", "SILENCE AT THE"
+        ]
+        self.title_nouns = [
+            "MERIDIAN", "GLASS HARBOR", "SEVENTH CIPHER", "WINTER ARCHIVE",
+            "OBSIDIAN TIDE", "SILVER PENDULUM", "NORTHERN RELAY", "VELVET COMPASS",
+            "IRON HORIZON", "PALE LANTERN", "CLOCKWORK SEA", "QUIET OBSERVATORY"
+        ]
+
+        self.action_verbs = [
+            "examines", "adjusts", "deciphers", "traces", "illuminates",
+            "unfolds", "cross-references", "secures", "inspects", "calibrates"
+        ]
+        self.sensory_details = [
+            "A thin ribbon of cold air drafts beneath the doorframe, stirring loose index cards across the desk.",
+            "Somewhere beyond the frosted glass, a distant signal beacon pulses in steady, hypnotic intervals.",
+            "Amber desk lamps cast long geometric shadows over blueprints, brass instruments, and half-empty coffee cups.",
+            "The rhythmic ticking of a wall chronometer underscores every hesitant breath in the room.",
+            "Fine dust motes drift slowly through a single beam of pale light slicing across the floor.",
+            "Rainwater traces silver paths down the tall mullioned windows, blurring the city skyline beyond.",
+            "Low harmonic vibrations hum through the floorboards, hinting at massive machinery waking up below."
+        ]
+
+    def _infer_genre_from_idea(self, idea_text, fallback_key, rng):
+        if fallback_key in self.genres:
+            return fallback_key
+        low = idea_text.lower()
+        if any(w in low for w in ["space", "star", "orbit", "alien", "cyber", "quantum", "planet", "ai", "robot"]):
+            return "scifi"
+        if any(w in low for w in ["magic", "clockwork", "wizard", "kingdom", "curse", "sword", "airship", "alchemist"]):
+            return "fantasy"
+        if any(w in low for w in ["detective", "noir", "murder", "neon", "rain", "alley", "crime", "syndicate"]):
+            return "noir"
+        if any(w in low for w in ["embassy", "spy", "cipher", "agent", "president", "treaty", "train", "assassin"]):
+            return "thriller"
+        if any(w in low for w in ["coast", "lighthouse", "sea", "family", "lighthouse", "island", "memory", "town"]):
+            return "drama"
+        return rng.choice(list(self.genres.keys()))
+
+    def _extract_idea_keywords(self, idea_text):
+        words = re.findall(r"[A-Za-z0-9'-]+", idea_text)[:52]
+        cleaned = " ".join(words).strip()
+        stop = {"the", "and", "with", "from", "into", "that", "this", "who", "for", "are", "was", "were", "have", "has", "about"}
+        keywords = [w for w in words if len(w) > 3 and w.lower() not in stop]
+        return cleaned, keywords[:8]
+
+    def _pick_unique_cast(self, rng, g):
+        names = rng.sample(self.first_names, 4)
+        surnames = rng.sample(self.last_names, 4)
+        roles = rng.sample(self.roles, 4)
+        dims = rng.sample(self.dimensions_pool, 4)
+        skin_tones = ["#f5cbb7", "#e0a98f", "#c68666", "#8d553c", "#f1c2a5", "#a86b4c"]
+        hair_colors = ["#1c1917", "#451a03", "#78350f", "#d97706", "#334155", "#57534e"]
+
+        cast = []
+        for i in range(4):
+            costume_desc = g["costumes"][i % len(g["costumes"])]
+            cast.append({
+                "first": names[i],
+                "full": f"{names[i]} {surnames[i]}",
+                "cue": names[i].upper(),
+                "role": roles[i],
+                "archetype": dims[i][0],
+                "psychology": dims[i][1],
+                "physicality": dims[i][2],
+                "costume": costume_desc,
+                "skin": rng.choice(skin_tones),
+                "hair": rng.choice(hair_colors),
+                "accent": g["palette"][2 + (i % 2)]
+            })
+        return cast
+
+    def _build_dialogue_exchange(self, rng, char_a, char_b, obj, setting, tone, idea_motif):
+        motif_clause = f"Everything connects back to {idea_motif}." if idea_motif else "Every clue points to this exact hour."
+        openers = [
+            f"You told me the {obj} was destroyed three winters ago, {char_b['first']}. Yet here it sits on your table. {motif_clause}",
+            f"Look closely at the secondary markings on the {obj}. Whoever built this wasn't trying to hide it—they were leaving a trail.",
+            f"Every sensor in {setting.lower()} went dark twelve minutes before you arrived. {motif_clause}",
+            f"I spent six months translating the margins of this file. Every road leads back to this exact room.",
+            f"If we transmit these coordinates before dawn, there is no turning back for either of us.",
+            f"Notice how the pressure seals were opened from the inside? Nobody broke in here, {char_b['first']}."
+        ]
+        responses = [
+            f"Because hiding the {obj} in plain sight was the only way to keep them from rewriting the record. Look at the timestamp.",
+            f"I didn't come here for absolution, {char_a['first']}. I came because you're the only {char_a['role'].lower()} who still knows how to read the original cipher.",
+            f"That {tone} quiet you hear isn't an accident. Someone rerouted the entire relay through the lower vaults.",
+            f"Then we verify the third sequence right now. If the harmonics align, the whole architecture of their alibi collapses.",
+            f"You're assuming the message was meant as a warning. What if it's an invitation to finish what our predecessors started?",
+            f"Keep your voice down. Even the acoustic dampers in this sector have ears when the tide shifts."
+        ]
+        followups = [
+            f"Hold the lens steady at forty degrees. There—beneath the surface etching—a secondary ledger encoded in micro-script.",
+            f"Forty-eight hours ago, the courier vanished at the border with half of this equation. Now we hold the missing key.",
+            f"Listen to that resonance. The mechanism inside the {obj} is still active, counting down to a window we almost missed.",
+            f"We document every page before the archives seal at sunrise. Once it's on paper, they can never erase it."
+        ]
+
+        return (
+            f"{char_a['cue']}\n"
+            f"(leaning over the table, voice {tone})\n"
+            f"{rng.choice(openers)}\n\n"
+            f"{char_b['cue']}\n"
+            f"{rng.choice(responses)}\n\n"
+            f"{char_a['cue']}\n"
+            f"{rng.choice(followups)}\n\n"
+        )
+
+    def _build_narrative_paragraph(self, rng, char_a, char_b, obj, setting, idea_snippet):
+        verb = rng.choice(self.action_verbs)
+        sensory = rng.choice(self.sensory_details)
+        idea_line = f"Echoing the core premise ({idea_snippet}), " if idea_snippet else ""
+        templates = [
+            (
+                f"{idea_line}{char_a['full']} {verb} the {obj} under the warm glow of the inspection lamp. "
+                f"{sensory} Across the table, {char_b['full']}, working with the practiced precision of a seasoned {char_b['role'].lower()}, "
+                f"cross-checks the newly uncovered coordinates against an annotated folio of historical logs. "
+                f"Every discrepancy reveals another deliberate layer of misdirection woven into the official chronicle."
+            ),
+            (
+                f"Silence settles over {setting.title()} as {char_b['first']} spreads a sequence of photographic plates across the timber surface. "
+                f"{sensory} With steady hands, {char_a['first']} aligns the {obj} beside the primary chart, watching as faint geometric vectors "
+                f"interlock into a coherent blueprint. What had appeared for years to be random archival noise suddenly resolves into an unmistakable trajectory."
+            ),
+            (
+                f"Outside, the night deepens, yet inside the workspace the tempo quickens. {char_a['full']} {verb} the delicate casing of the {obj}, "
+                f"revealing fine copper filaments and engraved calibration numerals. {char_b['first']} records each measurement in neat, deliberate script, "
+                f"aware that a single miscalculated digit could derail the entire investigation before morning."
+            )
+        ]
+        return rng.choice(templates) + "\n\n"
+
+    def generate_production_package(self, genre_key="random", idea_prompt="", target_words=1200):
+        self.episode_counter += 1
+        cleaned_idea, keywords = self._extract_idea_keywords(idea_prompt)
+
+        raw_seed = f"{time.time_ns()}-{self.episode_counter}-{cleaned_idea}-{random.random()}"
+        seed_int = int(hashlib.sha256(raw_seed.encode()).hexdigest(), 16) % (2**32)
+        rng = random.Random(seed_int)
+
+        resolved_genre = self._infer_genre_from_idea(cleaned_idea, genre_key, rng)
+        g = self.genres[resolved_genre]
+        cast = self._pick_unique_cast(rng, g)
+        obj = rng.choice(g["objects"])
+        tone = rng.choice(g["tones"])
+        settings = rng.sample(g["settings"], 4)
+
+        # Build evocative title influenced by idea keywords if provided
+        if len(keywords) >= 2:
+            title = f"THE {keywords[0].upper()} OF {keywords[1].upper()}"
+        else:
+            title = f"{rng.choice(self.title_prefixes)} {rng.choice(self.title_nouns)}"
+
+        sig = f"{title}-{cast[0]['full']}-{obj}"
+        if sig in self.used_signatures:
+            title = f"{title} #{self.episode_counter}"
+        self.used_signatures.add(sig)
+
+        idea_motif = " ".join(keywords[:4]) if keywords else ""
+        idea_header_line = f"DIRECTOR PREMISE (52W MAX): {cleaned_idea}\n" if cleaned_idea else ""
+
+        parts = []
+        header = (
+            f"TITLE: {title}\n"
+            f"GENRE: {g['label']}  |  EPISODE #{self.episode_counter}  |  SEED: #{seed_int % 100000:05d}\n"
+            f"{idea_header_line}"
+            f"WRITTEN BY: ATELIER PYTHON AI ENGINE\n"
+            f"{'=' * 58}\n\n"
+            f"DRAMATIS PERSONAE:\n"
+            f"  * {cast[0]['full']} — {cast[0]['role']}\n"
+            f"  * {cast[1]['full']} — {cast[1]['role']}\n"
+            f"  * {cast[2]['full']} — {cast[2]['role']}\n"
+            f"  * {cast[3]['full']} — {cast[3]['role']}\n\n"
+            f"FADE IN:\n\n"
+        )
+        parts.append(header)
+
+        timeline_scenes = []
+        current_words = len(" ".join(parts).split())
+        act = 1
+        beat = 1
+
+        while current_words < target_words - 55:
+            scene_setting = settings[(act - 1) % len(settings)]
+            c1 = cast[(beat - 1) % len(cast)]
+            c2 = cast[beat % len(cast)]
+
+            if beat % 2 == 1:
+                scene_slug = f"ACT {act} — SCENE {beat}\nINT. {scene_setting}\n\n"
+                parts.append(scene_slug)
+
+            narr = self._build_narrative_paragraph(rng, c1, c2, obj, scene_setting, idea_motif if beat == 1 else "")
+            dial = self._build_dialogue_exchange(rng, c1, c2, obj, scene_setting, tone, idea_motif)
+            parts.append(narr)
+            parts.append(dial)
+
+            if len(timeline_scenes) < 6:
+                first_quote = dial.split("\n")[2] if len(dial.split("\n")) > 2 else narr[:95]
+                timeline_scenes.append({
+                    "id": f"clip-{beat}",
+                    "title": f"SC {beat}: {scene_setting[:28]}",
+                    "subtitle": f"{c1['cue']}: {first_quote[:92]}",
+                    "duration": rng.choice([4, 5, 6]),
+                    "motion": rng.choice(["push-in", "pan-right", "pull-out", "handheld"]),
+                    "palette": g["palette"]
+                })
+
+            if beat % 3 == 0:
+                c3 = cast[(beat + 1) % len(cast)]
+                twist = (
+                    f"{c3['cue']}\n"
+                    f"(entering briskly with a sealed dispatch)\n"
+                    f"Stop what you're doing and look at the eastern horizon. The relay just broadcast our exact coordinates—and someone answered back.\n\n"
+                )
+                parts.append(twist)
+                act += 1
+
+            beat += 1
+            current_words = len(" ".join(parts).split())
+
+        closing = (
+            f"FINAL BEAT — RESOLUTION\n"
+            f"{cast[0]['cue']}\n"
+            f"Every piece of the {obj} is accounted for, {cast[1]['first']}. Let the archive preserve the truth.\n\n"
+            f"{cast[0]['full']} closes the brass clasp, extinguishes the desk lamp, and steps toward the threshold as dawn breaks.\n\n"
+            f"FADE OUT.\n"
+            f"THE END — SCRIPT #{self.episode_counter}"
+        )
+        parts.append(closing)
+
+        # Enforce EXACT 1,200 words so the script stops cleanly at 1200 / 1200
+        raw_text = "".join(parts)
+        words = raw_text.split()
+        if len(words) > target_words:
+            kept = words[:target_words - 4]
+            full_text = " ".join(kept) + "\n\nFADE OUT.\nTHE END."
+        elif len(words) < target_words:
+            deficit = target_words - len(words)
+            pad_source = (
+                f"Under the lingering shadows of {settings[0].title()}, {cast[0]['full']} and {cast[1]['full']} "
+                f"seal the final chronicle of {title.title()} before sunrise illuminates the horizon. "
+            ).split()
+            extra = [pad_source[i % len(pad_source)] for i in range(deficit)]
+            full_text = raw_text + "\n\n" + " ".join(extra)
+        else:
+            full_text = raw_text
+
+        # Director's Tips & Production Bible calculation
+        budget_total = round(g["budget_base"] + rng.uniform(-2.5, 6.5), 1)
+        success_rate = min(96, max(68, g["success_base"] + rng.randint(-5, 8) + (3 if cleaned_idea else 0)))
+
+        director_tips = {
+            "budget_total": f"${budget_total}M",
+            "budget_tier": "High-Concept Feature" if budget_total >= 25 else "Prestige Mid-Budget",
+            "budget_items": [
+                {"label": "Cast & Principal Talent", "pct": 32, "amount": f"${round(budget_total*0.32, 1)}M"},
+                {"label": "Locations & Set Construction", "pct": 28, "amount": f"${round(budget_total*0.28, 1)}M"},
+                {"label": "VFX, Anamorphic Lenses & Post", "pct": 24, "amount": f"${round(budget_total*0.24, 1)}M"},
+                {"label": "Costume, Wardrobe & Props", "pct": 16, "amount": f"${round(budget_total*0.16, 1)}M"}
+            ],
+            "shoot_spots": g["shoot_spots"],
+            "costumes": g["costumes"],
+            "success_rate": success_rate,
+            "boxoffice_tier": "Blockbuster Contender" if success_rate >= 86 else "Strong Theatrical & Streaming ROI",
+            "boxoffice_note": (
+                f"High audience retention driven by {g['label'].lower()} intrigue and strong four-quadrant ensemble chemistry. "
+                f"Projected opening weekend multiplier: {round(2.6 + (success_rate - 70)*0.04, 1)}x."
+            )
+        }
+
+        cover_meta = {
+            "title": title,
+            "genre": g["label"],
+            "tagline": cleaned_idea[:110] if cleaned_idea else f"EVERY CIPHER LEADS BACK TO {settings[0]}",
+            "palette": g["palette"],
+            "lead_actors": [c["full"].upper() for c in cast],
+            "director": "ATELIER AI PICTURES",
+            "seed": f"{seed_int % 100000:05d}"
+        }
+
+        return json.dumps({
+            "script": full_text,
+            "cover": cover_meta,
+            "director": director_tips,
+            "cast": cast,
+            "timeline": timeline_scenes
+        })
+
+    def generate_continuation(self, existing_text, genre_key="random", idea_prompt="", remaining_words=250):
+        pkg = json.loads(self.generate_production_package(genre_key=genre_key, idea_prompt=idea_prompt, target_words=max(240, remaining_words + 80)))
+        lines = [ln for ln in pkg["script"].split("\n") if not ln.startswith(("TITLE:", "GENRE:", "DIRECTOR PREMISE", "WRITTEN BY:", "====", "DRAMATIS", "  *"))]
+        body_words = "\n".join(lines).strip().split()
+        selected = " ".join(body_words[:remaining_words])
+        return "\n\n[REVISED CONTINUATION]\n" + selected
+
+script_ai = AdvancedScriptAI()
+  </script>
+
+  <script>
+    // =========================================================================
+    // Application State & Configuration
+    // =========================================================================
+    const TARGET_WORDS = 1200;
+    const MAX_IDEA_WORDS = 52;
+
+    const state = {
+      pyodide: null,
+      pyReady: false,
+      episodeNumber: 0,
+      fullTargetScript: "",
+      writtenChars: 0,
+      isWriting: false,
+      isPaused: false,
+      isComplete: false,
+      isErasing: false,
+      charsPerTick: 4,
+      soundEnabled: true,
+      audioCtx: null,
+      lastSoundTime: 0,
+      rafId: null,
+      lastFrameTime: 0,
+      eraseTargetChars: 0,
+      // Production Suite Data
+      productionPackage: null,
+      activeTab: "writer",
+      // Movie Editor State
+      timelineClips: [],
+      selectedClipIndex: 0,
+      editorPlaying: false,
+      editorTime: 0,
+      editorScoreOn: true,
+      editorLastTick: 0
+    };
+
+    // DOM Elements
+    const elWrittenText = document.getElementById("written-text");
+    const elActiveCaret = document.getElementById("active-caret");
+    const elHandLayer = document.getElementById("writer-hand-layer");
+    const elHandMotionGroup = document.getElementById("hand-motion-group");
+    const elPaperContainer = document.getElementById("paper-container");
+    const elWordCount = document.getElementById("word-count");
+    const elWordBar = document.getElementById("word-progress-bar");
+    const elStateBadge = document.getElementById("writer-state-badge");
+    const elEpisodeBadge = document.getElementById("episode-badge");
+    const elCompletionBanner = document.getElementById("completion-banner");
+    const elFinalWordBadge = document.getElementById("final-word-badge");
+    const elPyStatusDot = document.getElementById("py-status-dot");
+    const elPyStatusText = document.getElementById("py-status-text");
+    const elPauseLabel = document.getElementById("label-pause");
+    const elIdeaInput = document.getElementById("idea-prompt-input");
+    const elIdeaCounter = document.getElementById("idea-word-counter");
+
+    document.getElementById("python-source-preview").textContent =
+      document.getElementById("python-engine-code").textContent.trim();
+
+    // =========================================================================
+    // 52-Word Idea & Instruction Box Logic
+    // =========================================================================
+    function handleIdeaPromptInput() {
+      const raw = elIdeaInput.value;
+      const words = raw.trim().length === 0 ? [] : raw.trim().split(/\s+/);
+      if (words.length > MAX_IDEA_WORDS) {
+        // Strictly cap at 52 words
+        elIdeaInput.value = words.slice(0, MAX_IDEA_WORDS).join(" ") + " ";
+        elIdeaCounter.textContent = `${MAX_IDEA_WORDS} / ${MAX_IDEA_WORDS} words (MAX)`;
+        elIdeaCounter.className = "font-mono font-bold text-amber-400 bg-stone-950 px-2 py-0.5 rounded-md border border-amber-500/40";
+        showToast("52-word instruction limit reached!", "✍️");
+      } else {
+        elIdeaCounter.textContent = `${words.length} / ${MAX_IDEA_WORDS} words`;
+        elIdeaCounter.className = "font-mono font-bold text-emerald-400 bg-stone-950 px-2 py-0.5 rounded-md border border-stone-800";
+      }
+    }
+
+    function fillSampleIdea() {
+      const samples = [
+        "A blind clockmaker in 1920s Istanbul discovers a brass pocket chronometer that rewinds sixty seconds of human memory, hunted across rain-soaked rooftops by an imperial airship syndicate determined to erase a royal treaty before dawn.",
+        "Aboard an orbital ice-mining station above Europa, a forensic linguist decodes a repeating acoustic signal trapped inside ancient core ice, realizing the transmission is a warning sent by her own crew forty years in the future.",
+        "On a storm-battered Scottish island lighthouse, an estranged archivist uncovers a waterproof chest of unsent letters revealing that the town's founding shipwreck was deliberately orchestrated to hide a sunken vault of stolen masterpieces."
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      elIdeaInput.value = pick;
+      handleIdeaPromptInput();
+      showToast("Loaded 52-word director premise!", "💡");
+    }
+
+    // =========================================================================
+    // Studio View Tab Navigation
+    // =========================================================================
+    function switchStudioTab(tabName) {
+      state.activeTab = tabName;
+      const tabs = ["writer", "artwork", "director", "editor"];
+      tabs.forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove("hidden");
+          btn.className = "studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-stone-950 shadow transition cursor-pointer flex items-center gap-1.5";
+        } else {
+          view.classList.add("hidden");
+          btn.className = "studio-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800/80 transition cursor-pointer flex items-center gap-1.5";
+        }
+      });
+
+      if (tabName === "writer") {
+        requestAnimationFrame(() => syncHandToCaret(false));
+      } else if (tabName === "artwork") {
+        renderMovieCoverArt();
+        renderCharacterCostumeCards();
+      } else if (tabName === "director") {
+        renderDirectorTips();
+      } else if (tabName === "editor") {
+        renderTimelineTracks();
+        renderEditorFrame();
+      }
+    }
+
+    // =========================================================================
+    // Web Audio API Synthesizer for Pen Foley & Cinematic Score
+    // =========================================================================
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function playPenScratchSound() {
+      if (!state.soundEnabled || state.activeTab !== "writer") return;
+      const now = performance.now();
+      if (now - state.lastSoundTime < 68) return;
+      state.lastSoundTime = now;
+
+      try {
+        const ctx = ensureAudioCtx();
+        const duration = 0.032;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.055;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 2100 + Math.random() * 900;
+        filter.Q.value = 2.4;
+        noise.connect(filter);
+        filter.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playEditorAmbientNote(stepIndex) {
+      if (!state.editorScoreOn) return;
+      try {
+        const ctx = ensureAudioCtx();
+        const freqs = [110, 130.81, 146.83, 164.81, 196.0, 220.0];
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freqs[stepIndex % freqs.length];
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 1.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.15);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !state.soundEnabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", state.soundEnabled);
+      showToast(state.soundEnabled ? "Pen foley sound ON" : "Pen foley sound muted", state.soundEnabled ? "🔊" : "🔇");
+    }
+
+    // =========================================================================
+    // Pyodide (Browser Python) Initialization & Execution
+    // =========================================================================
+    async function initPythonEngine() {
+      try {
+        state.pyodide = await loadPyodide();
+        const pyCode = document.getElementById("python-engine-code").textContent;
+        await state.pyodide.runPythonAsync(pyCode);
+
+        state.pyReady = true;
+        elPyStatusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        elPyStatusText.textContent = "Python 3.12 Cinema AI Active";
+
+        await handleNextScript(false);
+      } catch (err) {
+        console.error("Pyodide load error:", err);
+        elPyStatusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        elPyStatusText.textContent = "Python fallback mode active";
+        const pkg = buildFallbackPackage(1, elIdeaInput.value);
+        applyProductionPackage(pkg, 1);
+      }
+    }
+
+    async function fetchProductionPackageFromPython(genreKey, ideaPrompt) {
+      if (state.pyReady && state.pyodide) {
+        const safeGenre = genreKey.replace(/[^a-z]/gi, "");
+        state.pyodide.globals.set("js_idea_prompt", ideaPrompt || "");
+        const jsonStr = await state.pyodide.runPythonAsync(
+          `script_ai.generate_production_package(genre_key="${safeGenre}", idea_prompt=js_idea_prompt, target_words=${TARGET_WORDS})`
+        );
+        return JSON.parse(jsonStr);
+      }
+      return buildFallbackPackage(state.episodeNumber + 1, ideaPrompt);
+    }
+
+    async function fetchContinuationFromPython(existingText, genreKey, ideaPrompt, remainingWords) {
+      if (state.pyReady && state.pyodide) {
+        const safeGenre = genreKey.replace(/[^a-z]/gi, "");
+        state.pyodide.globals.set("js_existing_text", existingText);
+        state.pyodide.globals.set("js_idea_prompt", ideaPrompt || "");
+        const result = await state.pyodide.runPythonAsync(
+          `script_ai.generate_continuation(js_existing_text, genre_key="${safeGenre}", idea_prompt=js_idea_prompt, remaining_words=${remainingWords})`
+        );
+        return result;
+      }
+      return "\n\n[CONTINUATION]\nThe investigator turns the brass key, illuminating the final pages of the manuscript as morning light fills the chamber.";
+    }
+
+    function buildFallbackPackage(epNum, ideaText) {
+      const blocks = [];
+      blocks.push(`TITLE: THE MERIDIAN CHRONICLE #${epNum}\nGENRE: PROCEDURAL DRAMA\n${"=".repeat(50)}\n\n`);
+      if (ideaText) blocks.push(`PREMISE: ${ideaText}\n\n`);
+      while (blocks.join(" ").split(/\s+/).length < TARGET_WORDS + 40) {
+        blocks.push(
+          `INT. ARCHIVE CHAMBER — NIGHT\nELENA\nEvery coordinate in this manuscript leads back to the northern observatory. We write until the truth is preserved.\n\nMARCUS\nThen keep the lamp lit. Dawn is less than an hour away.\n\n`
+        );
+      }
+      const exactScript = blocks.join("").split(/\s+/).slice(0, TARGET_WORDS).join(" ");
+      return {
+        script: exactScript,
+        cover: {
+          title: `THE MERIDIAN CHRONICLE #${epNum}`,
+          genre: "PROCEDURAL MYSTERY",
+          tagline: ideaText || "EVERY CIPHER HAS A WITNESS",
+          palette: ["#0f172a", "#1e293b", "#f59e0b", "#38bdf8"],
+          lead_actors: ["ELENA VANCE", "MARCUS THORNE", "SOREN LINDQVIST", "NADIA SOLIS"],
+          director: "ATELIER AI PICTURES",
+          seed: String(10000 + epNum)
+        },
+        director: {
+          budget_total: "$19.4M",
+          budget_tier: "Prestige Mid-Budget",
+          budget_items: [
+            { label: "Cast & Principal Talent", pct: 32, amount: "$6.2M" },
+            { label: "Locations & Set Construction", pct: 28, amount: "$5.4M" },
+            { label: "VFX, Anamorphic Lenses & Post", pct: 24, amount: "$4.7M" },
+            { label: "Costume, Wardrobe & Props", pct: 16, amount: "$3.1M" }
+          ],
+          shoot_spots: [
+            "Old Maritime Observatory, Greenwich (Night rain exterior)",
+            "Historic Timber Archive Hall, Prague (Warm tungsten interior)"
+          ],
+          costumes: [
+            "Charcoal herringbone trench coat & vintage brass chronometer",
+            "Midnight wool waistcoat, crisp linen collar & leather folio"
+          ],
+          success_rate: 85,
+          boxoffice_tier: "Strong Theatrical & Streaming ROI",
+          boxoffice_note: "High audience retention driven by atmospheric mystery and ensemble chemistry."
+        },
+        cast: [
+          { first: "Elena", full: "Elena Vance", cue: "ELENA", role: "Chief Archivist", archetype: "Obsessive Perfectionist", psychology: "Driven to uncover the buried truth.", physicality: "Sharp-eyed, poised", costume: "Charcoal wool trench coat & brass lapel pin", skin: "#f5cbb7", hair: "#1c1917", accent: "#f59e0b" },
+          { first: "Marcus", full: "Marcus Thorne", cue: "MARCUS", role: "Forensic Cartographer", archetype: "Reluctant Idealist", psychology: "Torn between duty and conscience.", physicality: "Restless, observant", costume: "Midnight tailored waistcoat & leather satchel", skin: "#c68666", hair: "#451a03", accent: "#38bdf8" },
+          { first: "Soren", full: "Soren Lindqvist", cue: "SOREN", role: "Systems Cryptographer", archetype: "Pragmatic Strategist", psychology: "Calculates three moves ahead.", physicality: "Calm, commanding", costume: "Slate high-collar coat & silver spectacles", skin: "#e0a98f", hair: "#57534e", accent: "#f59e0b" },
+          { first: "Nadia", full: "Nadia Solis", cue: "NADIA", role: "Acoustic Analyst", archetype: "Enigmatic Whistleblower", psychology: "Carries coded memories from inside.", physicality: "Watchful, elegant", costume: "Emerald silk blouse & structured dark blazer", skin: "#8d553c", hair: "#1c1917", accent: "#38bdf8" }
+        ],
+        timeline: [
+          { id: "clip-1", title: "SC 1: ARCHIVE CHAMBER", subtitle: "ELENA: Every coordinate leads back to the northern observatory.", duration: 5, motion: "push-in", palette: ["#0f172a", "#1e293b", "#f59e0b", "#38bdf8"] },
+          { id: "clip-2", title: "SC 2: HARBOR PIER 14", subtitle: "MARCUS: Keep the lamp lit. Dawn is less than an hour away.", duration: 5, motion: "pan-right", palette: ["#0f172a", "#1e293b", "#f59e0b", "#38bdf8"] },
+          { id: "clip-3", title: "SC 3: VELVET VAULT", subtitle: "SOREN: The relay just broadcast our exact coordinates.", duration: 6, motion: "pull-out", palette: ["#0f172a", "#1e293b", "#f59e0b", "#38bdf8"] }
+        ]
+      };
+    }
+
+    function applyProductionPackage(pkg, epNum) {
+      state.productionPackage = pkg;
+      state.fullTargetScript = pkg.script;
+      state.timelineClips = JSON.parse(JSON.stringify(pkg.timeline || []));
+      state.selectedClipIndex = 0;
+      state.editorTime = 0;
+      state.editorPlaying = false;
+
+      startNewWritingSession(epNum);
+      renderMovieCoverArt();
+      renderCharacterCostumeCards();
+      renderDirectorTips();
+      renderTimelineTracks();
+      renderEditorFrame();
+    }
+
+    // =========================================================================
+    // Hand-with-Pen Positioning & Visual States
+    // =========================================================================
+    function syncHandToCaret(shouldAutoScroll = true) {
+      if (state.activeTab !== "writer") return;
+      const paperRect = elPaperContainer.getBoundingClientRect();
+      const caretRect = elActiveCaret.getBoundingClientRect();
+      if (caretRect.width === 0 && caretRect.height === 0) return;
+
+      const relX = caretRect.left - paperRect.left;
+      const relY = caretRect.top - paperRect.top + (caretRect.height * 0.72);
+      elHandLayer.style.transform = `translate3d(${relX - 16}px, ${relY - 16}px, 0)`;
+
+      if (shouldAutoScroll && state.isWriting && !state.isPaused) {
+        const viewportHeight = window.innerHeight;
+        if (caretRect.bottom > viewportHeight - 130 || caretRect.top < 110) {
+          window.scrollTo({
+            top: window.scrollY + (caretRect.top - viewportHeight * 0.48),
+            behavior: "smooth"
+          });
+        }
+      }
+    }
+
+    function setHandVisualMode(mode) {
+      elHandLayer.classList.remove("hand-lifted");
+      elHandMotionGroup.classList.remove("hand-writing-motion", "hand-erasing-motion", "hand-paused-motion");
+
+      if (mode === "writing") {
+        elHandMotionGroup.classList.add("hand-writing-motion");
+        elStateBadge.textContent = "Writing...";
+        elStateBadge.className = "px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40";
+      } else if (mode === "paused") {
+        elHandMotionGroup.classList.add("hand-paused-motion");
+        elStateBadge.textContent = "Paused";
+        elStateBadge.className = "px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/40";
+      } else if (mode === "erasing") {
+        elHandMotionGroup.classList.add("hand-erasing-motion");
+        elStateBadge.textContent = "Erasing...";
+        elStateBadge.className = "px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40";
+      } else if (mode === "stopped") {
+        elHandLayer.classList.add("hand-lifted");
+        elStateBadge.textContent = "Stopped (1,200w)";
+        elStateBadge.className = "px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+      } else {
+        elHandMotionGroup.classList.add("hand-paused-motion");
+        elStateBadge.textContent = "Ready";
+        elStateBadge.className = "px-2.5 py-1 rounded-xl text-[11px] font-semibold uppercase tracking-wider bg-stone-800 text-stone-300 border border-stone-700";
+      }
+    }
+
+    function countWords(str) {
+      const trimmed = str.trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function updateProgressUI() {
+      const currentText = state.fullTargetScript.slice(0, state.writtenChars);
+      const words = state.writtenChars >= state.fullTargetScript.length && state.fullTargetScript.length > 0
+        ? TARGET_WORDS
+        : Math.min(TARGET_WORDS, countWords(currentText));
+      elWordCount.textContent = words.toLocaleString();
+
+      const pct = Math.min(100, Math.round((words / TARGET_WORDS) * 100));
+      elWordBar.style.width = `${pct}%`;
+      return words;
+    }
+
+    // =========================================================================
+    // Core Animation Loop (Writing, Erasing & Movie Editor Playback)
+    // =========================================================================
+    function animationLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const elapsed = timestamp - state.lastFrameTime;
+
+      if (elapsed >= 24) {
+        state.lastFrameTime = timestamp;
+
+        if (state.isErasing) {
+          const step = Math.max(4, state.charsPerTick * 2);
+          state.writtenChars = Math.max(state.eraseTargetChars, state.writtenChars - step);
+          elWrittenText.textContent = state.fullTargetScript.slice(0, state.writtenChars);
+          updateProgressUI();
+          syncHandToCaret(false);
+          playPenScratchSound();
+
+          if (state.writtenChars <= state.eraseTargetChars) {
+            finishErasingAndResume();
+          }
+        } else if (state.isWriting && !state.isPaused && !state.isComplete) {
+          const nextChars = Math.min(state.fullTargetScript.length, state.writtenChars + state.charsPerTick);
+          state.writtenChars = nextChars;
+          elWrittenText.textContent = state.fullTargetScript.slice(0, state.writtenChars);
+
+          const words = updateProgressUI();
+          syncHandToCaret(true);
+          playPenScratchSound();
+
+          if (state.writtenChars >= state.fullTargetScript.length) {
+            completeCurrentScript(TARGET_WORDS);
+          }
+        }
+      }
+
+      // Advance Movie Editor timeline if playing
+      if (state.editorPlaying && state.activeTab === "editor") {
+        if (!state.editorLastTick) state.editorLastTick = timestamp;
+        const dt = (timestamp - state.editorLastTick) / 1000;
+        state.editorLastTick = timestamp;
+        const prevSecond = Math.floor(state.editorTime);
+        state.editorTime += dt;
+        const totalDur = getTimelineTotalDuration();
+        if (Math.floor(state.editorTime) !== prevSecond) {
+          playEditorAmbientNote(Math.floor(state.editorTime));
+        }
+        if (state.editorTime >= totalDur) {
+          state.editorTime = 0;
+        }
+        updateEditorTimecodeUI();
+        renderEditorFrame();
+      } else {
+        state.editorLastTick = timestamp;
+      }
+
+      state.rafId = requestAnimationFrame(animationLoop);
+    }
+
+    function completeCurrentScript(finalWordCount) {
+      state.isWriting = false;
+      state.isPaused = false;
+      state.isComplete = true;
+      setHandVisualMode("stopped");
+
+      elFinalWordBadge.textContent = finalWordCount.toLocaleString();
+      elCompletionBanner.classList.remove("hidden");
+      showToast(`Script #${state.episodeNumber} finished (${finalWordCount} words). Hand stopped!`, "✒️");
+    }
+
+    function startNewWritingSession(episodeNum) {
+      state.episodeNumber = episodeNum;
+      state.writtenChars = 0;
+      state.isWriting = true;
+      state.isPaused = false;
+      state.isComplete = false;
+      state.isErasing = false;
+
+      elWrittenText.textContent = "";
+      elEpisodeBadge.textContent = `Script #${episodeNum}`;
+      elPaperContainer.querySelector("#paper-meta-left").textContent =
+        `SCRIPT #${episodeNum} // PYTHON AI ENGINE`;
+      elCompletionBanner.classList.add("hidden");
+      elPauseLabel.textContent = "Pause";
+
+      document.getElementById("seed-history-label").textContent =
+        `Unique Scripts Generated: ${episodeNum}`;
+
+      updateProgressUI();
+      setHandVisualMode("writing");
+      if (state.activeTab === "writer") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        requestAnimationFrame(() => syncHandToCaret(false));
+      }
+    }
+
+    // =========================================================================
+    // Interactive Script Writer Button Handlers
+    // =========================================================================
+    async function handleNextScript(switchToWriter = false) {
+      if (switchToWriter && state.activeTab !== "writer") {
+        switchStudioTab("writer");
+      }
+      const btnNext = document.getElementById("btn-next");
+      const btnIdea = document.getElementById("btn-generate-idea");
+      btnNext.disabled = true;
+      btnIdea.disabled = true;
+      elStateBadge.textContent = "Generating...";
+
+      try {
+        const genre = document.getElementById("genre-select").value;
+        const ideaPrompt = elIdeaInput.value.trim();
+        const pkg = await fetchProductionPackageFromPython(genre, ideaPrompt);
+        applyProductionPackage(pkg, state.episodeNumber + 1);
+        showToast(`Writing Script #${state.episodeNumber} (${TARGET_WORDS} words) + Cover & Tips ready!`, "🎬");
+      } finally {
+        btnNext.disabled = false;
+        btnIdea.disabled = false;
+      }
+    }
+
+    function handleTogglePause() {
+      if (state.isComplete || !state.fullTargetScript) return;
+      if (state.isErasing) return;
+
+      state.isPaused = !state.isPaused;
+      if (state.isPaused) {
+        elPauseLabel.textContent = "Resume";
+        setHandVisualMode("paused");
+        showToast("Writer paused — hand poised above paper", "⏸️");
+      } else {
+        elPauseLabel.textContent = "Pause";
+        state.isWriting = true;
+        setHandVisualMode("writing");
+        showToast("Resumed writing", "▶️");
+      }
+    }
+
+    async function handleEraseAndContinue() {
+      if (!state.fullTargetScript || state.writtenChars < 40 || state.isErasing) {
+        showToast("Write a bit more before using Erase & Continue", "ℹ️");
+        return;
+      }
+
+      state.isErasing = true;
+      state.isPaused = false;
+      state.isComplete = false;
+      elCompletionBanner.classList.add("hidden");
+      elPauseLabel.textContent = "Pause";
+
+      const eraseAmount = Math.min(220, Math.floor(state.writtenChars * 0.35));
+      state.eraseTargetChars = Math.max(0, state.writtenChars - eraseAmount);
+      setHandVisualMode("erasing");
+      showToast("Erasing last lines to rewrite continuation...", "🧹");
+    }
+
+    async function finishErasingAndResume() {
+      state.isErasing = false;
+      const keptText = state.fullTargetScript.slice(0, state.writtenChars).trimEnd();
+      const currentWords = countWords(keptText);
+      const remainingWords = Math.max(120, TARGET_WORDS - currentWords);
+
+      const genre = document.getElementById("genre-select").value;
+      const ideaPrompt = elIdeaInput.value.trim();
+      const continuation = await fetchContinuationFromPython(keptText, genre, ideaPrompt, remainingWords);
+
+      // Re-calibrate exact 1,200-word total after continuation
+      const combinedWords = (keptText + continuation).split(/\s+/);
+      let finalCombined = "";
+      if (combinedWords.length >= TARGET_WORDS) {
+        finalCombined = combinedWords.slice(0, TARGET_WORDS - 3).join(" ") + "\n\nFADE OUT.\nTHE END.";
+      } else {
+        finalCombined = keptText + continuation;
+      }
+
+      state.fullTargetScript = finalCombined;
+      state.writtenChars = keptText.length;
+      state.isWriting = true;
+      setHandVisualMode("writing");
+      showToast("Continuing with newly generated Python lines!", "✒️");
+    }
+
+    function handleDeleteScript() {
+      state.isWriting = false;
+      state.isPaused = false;
+      state.isComplete = false;
+      state.isErasing = false;
+      state.writtenChars = 0;
+      state.fullTargetScript = "";
+
+      elWrittenText.textContent = "";
+      elCompletionBanner.classList.add("hidden");
+      elPauseLabel.textContent = "Pause";
+      updateProgressUI();
+      setHandVisualMode("idle");
+      requestAnimationFrame(() => syncHandToCaret(false));
+      showToast("Page cleared. Click 'Next Script' to write a new one.", "🗑️");
+    }
+
+    function handleCopyScript() {
+      const textToCopy = elWrittenText.textContent.trim();
+      if (!textToCopy) {
+        showToast("Nothing written on the page yet!", "⚠️");
+        return;
+      }
+      const tempArea = document.createElement("textarea");
+      tempArea.value = textToCopy;
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        const words = countWords(textToCopy);
+        showToast(`Copied ${words.toLocaleString()} words to clipboard!`, "📋");
+      } catch (err) {
+        showToast("Unable to copy text", "❌");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function updateSpeed() {
+      state.charsPerTick = parseInt(document.getElementById("speed-select").value, 10) || 4;
+    }
+
+    function togglePythonDrawer() {
+      document.getElementById("python-drawer").classList.toggle("hidden");
+    }
+
+    // =========================================================================
+    // MOVIE-RATIO COVER ART GENERATOR (2.39:1 / 1.85:1 / 16:9)
+    // =========================================================================
+    function renderMovieCoverArt(randomizeLighting = false) {
+      const canvas = document.getElementById("movie-cover-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const ratioVal = document.getElementById("cover-ratio-select").value;
+      const width = 1440;
+      let height = 602; // 2.39:1 Anamorphic Scope
+      if (ratioVal === "1.85") height = 778;
+      if (ratioVal === "16:9") height = 810;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const pkg = state.productionPackage || buildFallbackPackage(1, "");
+      const cover = pkg.cover;
+      const pal = cover.palette || ["#0f172a", "#1e293b", "#f59e0b", "#38bdf8"];
+
+      // Rich Atmospheric Cinema Sky / Backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, pal[0]);
+      bgGrad.addColorStop(0.55, pal[1]);
+      bgGrad.addColorStop(1, "#050507");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Volumetric Spotlight / Moon / Sun Flare
+      const flareX = randomizeLighting ? width * (0.25 + Math.random() * 0.5) : width * 0.5;
+      const flareY = height * 0.36;
+      const radGrad = ctx.createRadialGradient(flareX, flareY, 10, flareX, flareY, width * 0.48);
+      radGrad.addColorStop(0, pal[2] + "cc");
+      radGrad.addColorStop(0.35, pal[3] + "44");
+      radGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = radGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Anamorphic Horizontal Lens Flare Streak
+      const streakGrad = ctx.createLinearGradient(0, flareY, width, flareY);
+      streakGrad.addColorStop(0, "transparent");
+      streakGrad.addColorStop(0.5, pal[3] + "88");
+      streakGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = streakGrad;
+      ctx.fillRect(0, flareY - 3, width, 6);
+
+      // Stylized Skyline / Mountain / Horizon Silhouette
+      ctx.fillStyle = "#07090f";
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, height * 0.72);
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        const px = (width / steps) * i;
+        const seedOffset = ((parseInt(cover.seed || "123", 10) + i * 37) % 90) - 45;
+        const py = height * 0.68 + seedOffset * 0.65;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foreground Hero Silhouette standing on overlook
+      const heroX = width * 0.5;
+      const heroY = height * 0.66;
+      ctx.fillStyle = "#040508";
+      ctx.beginPath();
+      ctx.arc(heroX, heroY - 34, 14, 0, Math.PI * 2); // head
+      ctx.moveTo(heroX - 24, heroY + 48);
+      ctx.lineTo(heroX - 16, heroY - 16);
+      ctx.lineTo(heroX + 16, heroY - 16);
+      ctx.lineTo(heroX + 26, heroY + 48);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rim-light edge on silhouette
+      ctx.strokeStyle = pal[2];
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Subtle Film Grain & Vignette
+      const vig = ctx.createRadialGradient(width / 2, height / 2, height * 0.3, width / 2, height / 2, width * 0.65);
+      vig.addColorStop(0, "transparent");
+      vig.addColorStop(1, "rgba(0,0,0,0.72)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
+
+      // Top Cast Billing Names
+      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.font = "600 16px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(cover.lead_actors.join("    •    "), width / 2, 44);
+
+      // Genre Pill
+      ctx.fillStyle = pal[2];
+      ctx.font = "700 14px 'Courier Prime', monospace";
+      ctx.fillText(`AN ATELIER ORIGINAL  //  ${cover.genre}  //  ${ratioVal}:1 SCOPE`, width / 2, height - 155);
+
+      // Main Theatrical Movie Title
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = "#fffbeb";
+      ctx.font = "700 58px 'Playfair Display', serif";
+      ctx.fillText(cover.title, width / 2, height - 92);
+      ctx.restore();
+
+      // Tagline from 52-word prompt
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "italic 17px 'Inter', sans-serif";
+      ctx.fillText(`"${cover.tagline.toUpperCase()}"`, width / 2, height - 56);
+
+      // Theatrical Billing Block Footer
+      ctx.fillStyle = "rgba(148,163,184,0.75)";
+      ctx.font = "400 11px 'Courier Prime', monospace";
+      ctx.fillText(
+        `DIRECTED BY ${cover.director}   PRODUCED IN PYTHON PYODIDE   ANAMORPHIC DOLBY ATMOS   SEED #${cover.seed}`,
+        width / 2,
+        height - 22
+      );
+    }
+
+    function downloadMovieCover() {
+      const canvas = document.getElementById("movie-cover-canvas");
+      const link = document.createElement("a");
+      link.download = `movie-cover-script-${state.episodeNumber || 1}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Downloaded theatrical movie cover PNG!", "🖼️");
+    }
+
+    // =========================================================================
+    // CHARACTERS WITH COSTUME PORTRAIT CARDS
+    // =========================================================================
+    function renderCharacterCostumeCards() {
+      const grid = document.getElementById("character-costume-grid");
+      if (!grid) return;
+      const pkg = state.productionPackage || buildFallbackPackage(1, "");
+      const cast = pkg.cast || [];
+
+      grid.innerHTML = cast.map((c, idx) => `
+        <div class="bg-stone-950/95 border border-stone-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+          <!-- Illustrated SVG Portrait Dressed in Costume -->
+          <div class="relative h-48 bg-gradient-to-b from-stone-800 via-stone-900 to-stone-950 flex items-end justify-center overflow-hidden border-b border-stone-800">
+            <svg viewBox="0 0 200 200" class="w-44 h-44">
+              <!-- Aura glow -->
+              <circle cx="100" cy="85" r="65" fill="${c.accent}" opacity="0.16" />
+              <!-- Costume Coat / Shoulders -->
+              <path d="M35 200 C40 145, 65 132, 100 132 C135 132, 160 145, 165 200 Z" fill="#1e293b" stroke="${c.accent}" stroke-width="2" />
+              <!-- Lapels & Inner Shirt -->
+              <path d="M82 132 L100 175 L118 132 Z" fill="#f8fafc" />
+              <path d="M74 132 L95 182 L82 132 Z" fill="${c.accent}" />
+              <path d="M126 132 L105 182 L118 132 Z" fill="${c.accent}" />
+              <!-- Neck & Head -->
+              <rect x="90" y="106" width="20" height="28" rx="8" fill="${c.skin}" />
+              <ellipse cx="100" cy="82" rx="28" ry="34" fill="${c.skin}" />
+              <!-- Hair / Hat Silhouette -->
+              <path d="M70 76 C70 44, 130 44, 130 76 C125 58, 75 58, 70 76 Z" fill="${c.hair}" />
+              ${idx % 2 === 0 ? `<ellipse cx="100" cy="52" rx="44" ry="7" fill="#0f172a" stroke="${c.accent}" stroke-width="1.2"/>` : ""}
+              <!-- Eyes & Expression -->
+              <circle cx="90" cy="82" r="2.5" fill="#0f172a" />
+              <circle cx="110" cy="82" r="2.5" fill="#0f172a" />
+              <path d="M93 97 Q100 101 107 97" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round" />
+            </svg>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-black/70 text-amber-300 border border-amber-400/30">
+              ${c.role}
+            </span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-amber-100">${c.full}</h4>
+              <span class="text-[11px] font-semibold text-sky-300">${c.archetype}</span>
+              <p class="text-xs text-stone-300 mt-1.5 leading-relaxed">
+                <strong class="text-amber-300">Costume:</strong> ${c.costume}
+              </p>
+            </div>
+            <div class="pt-2 border-t border-stone-800/80 text-[11px] text-stone-400">
+              <strong>Dimension:</strong> ${c.physicality}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // DIRECTOR'S PRODUCTION BIBLE & TIPS RENDERER
+    // =========================================================================
+    function renderDirectorTips() {
+      const pkg = state.productionPackage || buildFallbackPackage(1, "");
+      const dir = pkg.director;
+      const cast = pkg.cast || [];
+
+      document.getElementById("dir-success-pct").textContent = `${dir.success_rate}%`;
+      document.getElementById("dir-success-bar").style.width = `${dir.success_rate}%`;
+      document.getElementById("dir-boxoffice-tier").textContent = dir.boxoffice_tier;
+      document.getElementById("dir-boxoffice-note").textContent = dir.boxoffice_note;
+
+      document.getElementById("dir-budget-total").textContent = dir.budget_total;
+      document.getElementById("dir-budget-tier").textContent = dir.budget_tier;
+
+      document.getElementById("dir-budget-breakdown").innerHTML = dir.budget_items.map((item) => `
+        <div>
+          <div class="flex justify-between text-stone-300 mb-0.5">
+            <span>${item.label}</span>
+            <span class="font-mono text-amber-300">${item.amount} (${item.pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-400 rounded-full" style="width: ${item.pct * 2.5}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("dir-locations-list").innerHTML = dir.shoot_spots.map((spot, i) => `
+        <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800">
+          <span class="text-[10px] font-bold uppercase text-sky-400">Unit Location #${i + 1}</span>
+          <p class="text-stone-200 mt-0.5">${spot}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("dir-costume-notes").innerHTML = dir.costumes.map((c, i) => `
+        <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">Look 0${i + 1}</span>
+          <p>${c}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("dir-character-dimensions").innerHTML = cast.map((c) => `
+        <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-amber-200">${c.full} (${c.role})</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">${c.archetype}</span>
+          </div>
+          <p class="text-stone-300">${c.psychology}</p>
+          <p class="text-[11px] text-stone-400 mt-1">Physical Presence: ${c.physicality}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // INTERACTIVE MOVIE EDITOR (TIMELINE + MONITOR + LUT + EDL EXPORT)
+    // =========================================================================
+    function getTimelineTotalDuration() {
+      if (!state.timelineClips.length) return 10;
+      return state.timelineClips.reduce((acc, c) => acc + (Number(c.duration) || 5), 0);
+    }
+
+    function formatTimecode(sec) {
+      const mins = Math.floor(sec / 60);
+      const secs = Math.floor(sec % 60);
+      const frames = Math.floor((sec % 1) * 24);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}:${String(frames).padStart(2, "0")}`;
+    }
+
+    function updateEditorTimecodeUI() {
+      const total = getTimelineTotalDuration();
+      document.getElementById("editor-timecode").textContent = formatTimecode(state.editorTime);
+      document.getElementById("editor-total-timecode").textContent = formatTimecode(total);
+      document.getElementById("editor-scrubber").value = Math.min(1000, Math.round((state.editorTime / total) * 1000));
+    }
+
+    function renderTimelineTracks() {
+      const v1 = document.getElementById("timeline-v1-track");
+      const a1 = document.getElementById("timeline-a1-track");
+      if (!v1 || !a1) return;
+
+      const pkg = state.productionPackage;
+      if (pkg && pkg.cover) {
+        document.getElementById("editor-project-title").textContent =
+          `${pkg.cover.title.replace(/\s+/g, "_")}_CUT.EDL`;
+      }
+
+      v1.innerHTML = state.timelineClips.map((clip, idx) => {
+        const selected = idx === state.selectedClipIndex;
+        const widthPx = Math.max(135, (Number(clip.duration) || 5) * 28);
+        return `
+          <div onclick="selectTimelineClip(${idx})"
+            style="min-width: ${widthPx}px"
+            class="p-2.5 rounded-xl border ${selected ? "border-amber-400 bg-amber-950/50 ring-2 ring-amber-400/40" : "border-stone-700 bg-stone-950 hover:bg-stone-800/80"} cursor-pointer transition flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-amber-300">
+              <span>V1-${idx + 1}</span>
+              <span>${clip.duration}s</span>
+            </div>
+            <div class="text-xs font-semibold text-white truncate mt-1">${clip.title}</div>
+            <div class="text-[10px] text-stone-400 truncate">${clip.motion}</div>
+          </div>
+        `;
+      }).join("");
+
+      a1.innerHTML = state.timelineClips.map((clip, idx) => {
+        const widthPx = Math.max(135, (Number(clip.duration) || 5) * 28);
+        return `
+          <div onclick="selectTimelineClip(${idx})"
+            style="min-width: ${widthPx}px"
+            class="px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-[10px] text-emerald-200 truncate cursor-pointer">
+            💬 ${clip.subtitle}
+          </div>
+        `;
+      }).join("");
+
+      syncInspectorInputs();
+      updateEditorTimecodeUI();
+    }
+
+    function syncInspectorInputs() {
+      const clip = state.timelineClips[state.selectedClipIndex];
+      if (!clip) return;
+      document.getElementById("clip-edit-title").value = clip.title;
+      document.getElementById("clip-edit-subtitle").value = clip.subtitle;
+      document.getElementById("clip-edit-duration").value = clip.duration;
+      document.getElementById("clip-edit-motion").value = clip.motion;
+    }
+
+    function selectTimelineClip(idx) {
+      state.selectedClipIndex = idx;
+      let acc = 0;
+      for (let i = 0; i < idx; i++) acc += Number(state.timelineClips[i].duration) || 5;
+      state.editorTime = acc + 0.1;
+      renderTimelineTracks();
+      renderEditorFrame();
+    }
+
+    function updateSelectedClipProps() {
+      const clip = state.timelineClips[state.selectedClipIndex];
+      if (!clip) return;
+      clip.title = document.getElementById("clip-edit-title").value;
+      clip.subtitle = document.getElementById("clip-edit-subtitle").value;
+      clip.duration = Math.max(2, Math.min(20, Number(document.getElementById("clip-edit-duration").value) || 5));
+      clip.motion = document.getElementById("clip-edit-motion").value;
+      renderTimelineTracks();
+      renderEditorFrame();
+    }
+
+    function splitActiveClip() {
+      const clip = state.timelineClips[state.selectedClipIndex];
+      if (!clip) return;
+      const half = Math.max(2, Math.floor((Number(clip.duration) || 4) / 2));
+      clip.duration = half;
+      const clone = {
+        ...clip,
+        id: `clip-split-${Date.now()}`,
+        title: clip.title + " (B)",
+        duration: half
+      };
+      state.timelineClips.splice(state.selectedClipIndex + 1, 0, clone);
+      renderTimelineTracks();
+      showToast("Split clip on V1 timeline!", "✂️");
+    }
+
+    function addTitleCardClip() {
+      const pkg = state.productionPackage || buildFallbackPackage(1, "");
+      state.timelineClips.push({
+        id: `title-${Date.now()}`,
+        title: `TITLE: ${pkg.cover.title}`,
+        subtitle: pkg.cover.tagline,
+        duration: 4,
+        motion: "push-in",
+        palette: pkg.cover.palette
+      });
+      state.selectedClipIndex = state.timelineClips.length - 1;
+      renderTimelineTracks();
+      renderEditorFrame();
+      showToast("Added Cinema Title Card to timeline!", "🎬");
+    }
+
+    function moveSelectedClip(dir) {
+      const idx = state.selectedClipIndex;
+      const target = idx + dir;
+      if (target < 0 || target >= state.timelineClips.length) return;
+      const temp = state.timelineClips[idx];
+      state.timelineClips[idx] = state.timelineClips[target];
+      state.timelineClips[target] = temp;
+      state.selectedClipIndex = target;
+      renderTimelineTracks();
+      renderEditorFrame();
+    }
+
+    function deleteSelectedClip() {
+      if (state.timelineClips.length <= 1) {
+        showToast("Timeline needs at least 1 clip", "⚠️");
+        return;
+      }
+      state.timelineClips.splice(state.selectedClipIndex, 1);
+      state.selectedClipIndex = Math.max(0, state.selectedClipIndex - 1);
+      state.editorTime = 0;
+      renderTimelineTracks();
+      renderEditorFrame();
+      showToast("Removed clip from timeline", "🗑️");
+    }
+
+    function editorTogglePlay() {
+      state.editorPlaying = !state.editorPlaying;
+      document.getElementById("btn-editor-play").textContent = state.editorPlaying ? "⏸ Pause Cut" : "▶ Play Cut";
+    }
+
+    function editorRestart() {
+      state.editorTime = 0;
+      updateEditorTimecodeUI();
+      renderEditorFrame();
+    }
+
+    function toggleEditorScore() {
+      state.editorScoreOn = !state.editorScoreOn;
+      document.getElementById("btn-editor-score").textContent = state.editorScoreOn ? "🎵 Synth Score: ON" : "🔇 Synth Score: OFF";
+    }
+
+    function scrubEditor(val) {
+      const total = getTimelineTotalDuration();
+      state.editorTime = (Number(val) / 1000) * total;
+      updateEditorTimecodeUI();
+      renderEditorFrame();
+    }
+
+    function renderEditorFrame() {
+      const canvas = document.getElementById("movie-editor-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Determine active clip at current editorTime
+      let acc = 0;
+      let activeClip = state.timelineClips[0];
+      let localProgress = 0;
+      for (let i = 0; i < state.timelineClips.length; i++) {
+        const dur = Number(state.timelineClips[i].duration) || 5;
+        if (state.editorTime >= acc && state.editorTime < acc + dur) {
+          activeClip = state.timelineClips[i];
+          localProgress = (state.editorTime - acc) / dur;
+          break;
+        }
+        acc += dur;
+      }
+      if (!activeClip) return;
+
+      const lut = document.getElementById("editor-lut-select").value;
+      const lutColors = {
+        "teal-orange": ["#071921", "#0f3443", "#f97316", "#22d3ee"],
+        "noir": ["#09090b", "#27272a", "#e4e4e7", "#71717a"],
+        "golden": ["#1c1108", "#451a03", "#fbbf24", "#fb7185"],
+        "emerald": ["#041511", "#064e3b", "#34d399", "#38bdf8"]
+      }[lut] || activeClip.palette;
+
+      ctx.save();
+      // Camera Motion Transform
+      let scale = 1.0;
+      let offsetX = 0;
+      if (activeClip.motion === "push-in") scale = 1.0 + localProgress * 0.14;
+      if (activeClip.motion === "pull-out") scale = 1.14 - localProgress * 0.14;
+      if (activeClip.motion === "pan-right") { scale = 1.1; offsetX = (localProgress - 0.5) * 55; }
+      if (activeClip.motion === "handheld") { scale = 1.06; offsetX = Math.sin(localProgress * 18) * 6; }
+
+      ctx.translate(w / 2 + offsetX, h / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-w / 2, -h / 2);
+
+      // Background Scene Render
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, lutColors[0]);
+      grad.addColorStop(0.6, lutColors[1]);
+      grad.addColorStop(1, "#020305");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Cinematic Rim Light Orb
+      const orb = ctx.createRadialGradient(w * 0.5, h * 0.42, 12, w * 0.5, h * 0.42, w * 0.42);
+      orb.addColorStop(0, lutColors[2] + "aa");
+      orb.addColorStop(1, "transparent");
+      ctx.fillStyle = orb;
+      ctx.fillRect(0, 0, w, h);
+
+      // Scenic Architecture / Horizon
+      ctx.fillStyle = "#06080d";
+      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      ctx.strokeStyle = lutColors[3] + "66";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.68);
+      ctx.lineTo(w, h * 0.68);
+      ctx.stroke();
+      ctx.restore();
+
+      // Anamorphic 2.39:1 Letterbox Bars
+      const barH = 54;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, barH);
+      ctx.fillRect(0, h - barH, w, barH);
+
+      // Top HUD Scene Slug & Timecode
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 13px 'Courier Prime', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`REC ●  ${activeClip.title}  [${activeClip.motion.toUpperCase()}]`, 24, 32);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`TC ${formatTimecode(state.editorTime)}`, w - 24, 32);
+
+      // Bottom Cinema Subtitle Overlay
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "600 18px 'Inter', sans-serif";
+      ctx.fillText(activeClip.subtitle, w / 2, h - 22);
+    }
+
+    function exportEditorEDL() {
+      const pkg = state.productionPackage || buildFallbackPackage(1, "");
+      const lines = [
+        `TITLE: ${pkg.cover.title}`,
+        `FCM: NON-DROP FRAME`,
+        `==================================================`
+      ];
+      let cursor = 0;
+      state.timelineClips.forEach((c, idx) => {
+        const start = formatTimecode(cursor);
+        cursor += Number(c.duration) || 5;
+        const end = formatTimecode(cursor);
+        lines.push(`${String(idx + 1).padStart(3, "0")}  AX  V  C  ${start} ${end}  | ${c.title} | ${c.subtitle}`);
+      });
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = lines.join("\n");
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempArea);
+      showToast("Copied Cinema EDL & Shotlist to clipboard!", "🎞️");
+    }
+
+    // =========================================================================
+    // Toast & Lifecycle Boot
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2800);
+    }
+
+    window.addEventListener("resize", () => syncHandToCaret(false));
+
+    window.onload = function () {
+      updateSpeed();
+      syncHandToCaret(false);
+      state.rafId = requestAnimationFrame(animationLoop);
+      initPythonEngine();
+    };
+  </script>
+</body>
+</html>
